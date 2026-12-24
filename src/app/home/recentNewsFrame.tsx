@@ -25,7 +25,7 @@ export function RecentNewsFrame({
   emptyState = defaultEmptyState,
   title = "Aktuelles",
   showOnlyCurrent = false,
-  autoAdvanceMs = 5500,
+  autoAdvanceMs = 13000,
   frameClassName,
   isLoading = false,
 }: RecentNewsFrameProps) {
@@ -123,9 +123,10 @@ export function RecentNewsFrame({
     if (announcements.length < 2) return;
     if (isPaused || showOnlyCurrent || autoAdvanceMs <= 0) return;
 
-    const interval = setInterval(goToNext, autoAdvanceMs);
-    return () => clearInterval(interval);
+    const timeout = setTimeout(goToNext, autoAdvanceMs);
+    return () => clearTimeout(timeout);
   }, [
+    activeIndex,
     announcements.length,
     isPaused,
     showOnlyCurrent,

@@ -400,7 +400,6 @@ export default function AdminPage() {
                 <RecentNewsFrame
                   announcements={previewItems}
                   showOnlyCurrent={previewOnlyCurrent}
-                  autoAdvanceMs={5000}
                   frameClassName="w-full max-w-none h-full"
                   isLoading={isLoading}
                 />
