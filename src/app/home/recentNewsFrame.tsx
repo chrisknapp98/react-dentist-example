@@ -20,6 +20,28 @@ type TouchStart = { x: number; y: number };
 
 const defaultEmptyState = `Aktuell liegen keine Meldungen vor.\nBei Fragen erreichen Sie uns per [E-Mail](${ContactInformation.emailLink}) oder telefonisch unter [${ContactInformation.telephoneDisplay}](${ContactInformation.telephoneLink})`;
 
+const announcementDateFormat = new Intl.DateTimeFormat("de-DE", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "Europe/Berlin",
+});
+
+function AnnouncementDate({ date }: { date?: string }) {
+  if (!date) return null;
+  const publishedAt = new Date(date);
+  if (Number.isNaN(publishedAt.getTime())) return null;
+
+  return (
+    <time
+      dateTime={publishedAt.toISOString()}
+      className="mb-2 block text-right text-xs font-normal text-gray-500"
+    >
+      {announcementDateFormat.format(publishedAt)}
+    </time>
+  );
+}
+
 export function RecentNewsFrame({
   announcements,
   emptyState = defaultEmptyState,
@@ -206,6 +228,7 @@ export function RecentNewsFrame({
                 <div
                   className={`rounded-xl p-3 sm:p-4 ${isSingle ? "" : "bg-white/60"}`}
                 >
+                  <AnnouncementDate date={announcements[activeIndex]?.date} />
                   <p className="text-textGrey">
                     {renderMessageWithLinks(
                       announcements[activeIndex]?.message ?? "",
@@ -227,6 +250,7 @@ export function RecentNewsFrame({
                       <div
                         className={`rounded-xl ${isSingle ? "" : "p-4 bg-white/60"}`}
                       >
+                        <AnnouncementDate date={a.date} />
                         <p className="text-textGrey">
                           {renderMessageWithLinks(a.message)}
                         </p>
