@@ -39,7 +39,7 @@ export function OpeningHoursAndRecentNews() {
 
   return (
     <div className="flex justify-center">
-      <div className="flex flex-col lg:flex-row gap-6 md:gap-10 items-stretch justify-center py-10 px-6 sm:px-20">
+      <div className="flex min-w-0 max-w-full flex-col lg:flex-row gap-6 md:gap-10 items-stretch justify-center py-10 px-6 sm:px-20">
         <OpeningHours />
         <RecentNewsFrame announcements={announcements} isLoading={isLoading} />
       </div>

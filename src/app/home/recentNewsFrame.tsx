@@ -55,8 +55,17 @@ export function RecentNewsFrame({
     touchEndXRef.current = null;
   }, []);
 
-  const handleMouseEnter = useCallback(() => setIsPaused(true), []);
-  const handleMouseLeave = useCallback(() => setIsPaused(false), []);
+  const handlePointerEnter = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse") setIsPaused(true);
+  }, []);
+  const handlePointerLeave = useCallback((event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === "mouse") setIsPaused(false);
+  }, []);
+
+  const handleTouchCancel = useCallback(() => {
+    resetTouch();
+    setIsPaused(false);
+  }, [resetTouch]);
 
   const handleTouchStart = useCallback(
     (event: React.TouchEvent<HTMLDivElement>) => {
@@ -121,10 +130,30 @@ export function RecentNewsFrame({
 
   useEffect(() => {
     if (announcements.length < 2) return;
-    if (isPaused || showOnlyCurrent || autoAdvanceMs <= 0) return;
+    if (showOnlyCurrent || autoAdvanceMs <= 0) return;
 
-    const timeout = setTimeout(goToNext, autoAdvanceMs);
-    return () => clearTimeout(timeout);
+    let timeout: ReturnType<typeof setTimeout>;
+    const restartTimer = () => {
+      clearTimeout(timeout);
+      if (!document.hidden && !isPaused) {
+        timeout = setTimeout(goToNext, autoAdvanceMs);
+      }
+    };
+    const handlePageReturn = () => {
+      // A suspended page may never receive touchend or pointerleave.
+      resetTouch();
+      setIsPaused(false);
+      restartTimer();
+    };
+
+    restartTimer();
+    document.addEventListener("visibilitychange", handlePageReturn);
+    window.addEventListener("pageshow", handlePageReturn);
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", handlePageReturn);
+      window.removeEventListener("pageshow", handlePageReturn);
+    };
   }, [
     activeIndex,
     announcements.length,
@@ -132,6 +161,7 @@ export function RecentNewsFrame({
     showOnlyCurrent,
     autoAdvanceMs,
     goToNext,
+    resetTouch,
   ]);
 
   useEffect(() => {
@@ -148,11 +178,12 @@ export function RecentNewsFrame({
     >
       <div
         className="w-full text-sm vs:text-md sm:text-lg font-light"
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchCancel}
       >
         {isLoading ? (
           <div className="flex items-center gap-3 rounded-xl p-3 sm:p-4">
